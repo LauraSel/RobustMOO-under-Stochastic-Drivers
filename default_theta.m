@@ -1,5 +1,4 @@
 function theta = default_theta()
-% Nominal values
 
 theta.k0  = 25;          % initial GW storage
 theta.k1  = 37;          % GW storage threshold
@@ -7,6 +6,7 @@ theta.C   = 1;
 theta.k2  = 1;
 theta.k3  = -0.005;      % yearly change in groundwater recharge rate
 theta.k4  = 2723.93;     % population
+theta.kL  = 0.3;         % loss rate of the drinking-water network (Vensim, Delta)
 theta.k5  = 9;
 theta.k6  = 1e-6;
 theta.k8  = 0;
@@ -21,7 +21,7 @@ theta.k19 = [0,0,0.51,0.55,0.51,0.55,1,0.51,0,0.51];            % Capillary rise
 theta.k14 = 0.88 .* theta.k19;
 
 theta.k15 = 0;
-theta.k16 = 0.8;
+theta.k16 = 0.846;       % surface irrigation rate in the Delta (final model; omega = 1 – k16 = 0.154)
 theta.k17 = 0.042;       % industrial water demand
 theta.k18 = 0;
 
@@ -40,13 +40,13 @@ theta.k28 = 0.5;
 
 theta.k29 = [1.7,12.7,706.9,398.9,50.6,863,70.8,112.7,596,136.3]; % initial crops area
 
-% Stagional
-theta.k7_month  = [1 1 1 1 1 1.6 1.6 1.6 1 1 1 1];   % fluctuating population coeff
+% Seasonal
+theta.k7_month  = [1 1 1 1 1 1.6 1.6 1.6 1 1 1 1];   % summer tourism multiplier
 theta.k10_month = [0 0 0 0 0.07 0.2 0.3 0.3 0.13 0 0 0];  % irrigation demand coeff
 
-% k30 Target crop profitability
+% k30: average unit crop yield [kg/ha] - not used
 theta.k30 = [27470, 4812, 4000, 11018, 1291, 3000, 3000, 3000, 24931, 43000];
-% k31 Average unit crop yield
+% k31: target crop profitability [euro/kg] - not used
 theta.k31 = [0.44, 1.35, 0.22, 0.20, 2.67, 0.01, 0.01, 0.01, 0.65, 0.01];
 
          
