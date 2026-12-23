@@ -13,13 +13,11 @@ if numel(ref) ~= 3
     error('hv3d_min: ref must be 1x3');
 end
 
-
 mask = all(F <= ref, 2);
 F = F(mask,:);
 if isempty(F)
     HV = 0; return;
 end
-
 
 F = sortrows(F, 1);    % [f1 f2 f3]
 K = size(F,1);
@@ -34,16 +32,13 @@ for i = 1:K
     end
     width = f1_next - f1_i;
     if width <= 0
-        continue;
+        continue; 
     end
 
-    
     P = F(1:i, 2:3); % [f2 f3]
 
-   
     Pnd = nondom2d_min(P);
 
-   
     area2D = area_union_rect2d_min(Pnd, ref(2), ref(3));
 
     HV = HV + width * area2D;
@@ -53,12 +48,12 @@ end
 % -------------------- helpers --------------------
 
 function Pnd = nondom2d_min(P)
+
 N = size(P,1);
 keep = true(N,1);
 for i = 1:N
     if ~keep(i), continue; end
     pi = P(i,:);
-    % qualcuno domina i?
     dom = all(bsxfun(@le, P, pi), 2) & any(bsxfun(@lt, P, pi), 2);
     dom(i) = false;
     if any(dom)
@@ -69,6 +64,7 @@ Pnd = P(keep,:);
 end
 
 function A = area_union_rect2d_min(P, ref2, ref3)
+
 if isempty(P)
     A = 0; return;
 end
