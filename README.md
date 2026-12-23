@@ -1,85 +1,77 @@
-# Robust Decision Support under Stochastic Drivers
+# Robust Multi-Objective Decision Support under Stochastic Drivers
 
-This repository contains the MATLAB code used to generate the results reported in the paper:
+MATLAB code used to obtain the results of the paper:
 
 **Robust Multi-Objective Decision Support for Water Resources Management under Stochastic Drivers**
+L. Selicato, V. R. Coletta, F. Esposito, A. Panagopoulos, V. Pisinaras, A. Pagano, R. Giordano (submitted to *Water Resources Management*).
 
 ## Overview
 
-The repository implements a simulation-optimization workflow for water researches management decision support under uncertainty. The workflow combines:
+The repository implements a simulation-optimization workflow for water resources management under uncertainty. A stock-and-flow model (SFM) of the Delta sub-area of the Pinios River Basin (Greece) is coupled with multi-objective optimization of groundwater availability (GWA), soil quality (SQ) and average agricultural sustainability (AAS), under a budget on additional intervention effort (`beta` = 0.25, 0.5, 1).
 
-- a deterministic stock-and-flow model (SFM),
-- nominal multi-objective optimization,
-- analysis of optimizer-induced variability across random seeds,
-- prior-predictive robustness analysis under stochastic exogenous drivers.
+| Stage | Purpose | Scripts |
+|---|---|---|
+| A | Nominal optimization: 10 `gamultiobj` runs with different seeds | `STEPA_t1.m`, `make_ref.m` |
+| B | Optimizer-induced variability (hypervolume, attainment surfaces) and candidate set | `STEPB_t1.m` |
+| C | Prior-predictive robustness on 500 driver draws: PND, regret, CVaR, ranking | `STEPC_fix.m` |
+| D | Crossed design (5 seeds x 20 draws), variance decomposition, value of re-optimization, sensitivity analyses | `STEP_CROSSED.m`, `CROSSED_ANALYSIS.m`, `CI_CHECK.m`, `BOOT_VARCOMP.m`, `PRIOR_WIDTH.m`, `RANK_SENS.m` |
 
-The implementation is organized into three main steps:
+`HV_COMMON.m` recomputes all hypervolumes with one reference point per budget level, normalized to [0,1].
 
-1. **Step A — Nominal multi-objective optimization**
-   - repeated runs of `gamultiobj`
-   - construction of per-seed nondominated sets
-   - candidate-set consolidation
-   - preliminary hypervolume and spread diagnostics
-     
-2. **Reference-point construction**
-   - computation of a single fixed hypervolume reference point from the nominal results
-   - export of the reference point to `REF_global.mat`
-
-3. **Step B — Optimizer variability analysis**
-   - hypervolume computation with a fixed reference point
-   - empirical attainment analysis
-   - construction of the final candidate set for robustness analysis
-
-4. **Step C — Prior-predictive robustness analysis**
-   - Monte Carlo propagation of stochastic exogenous drivers
-   - computation of robustness metrics
-   - filtering and ranking of candidate interventions
-
-## Software requirements
+## Requirements
 
 - MATLAB R2024b
 - Global Optimization Toolbox
-- Parallel Computing Toolbox (used for Monte Carlo robustness analysis with `parfor`)
+- Statistics and Machine Learning Toolbox
+- Parallel Computing Toolbox (the paper used 8 workers)
 
-## Main files
+## Model files
 
-- `STEP_A.m` — nominal multi-objective optimization
-- `MAKE_REF.m` — construction of the fixed hypervolume reference point from nominal outputs
-- `STEP_B.m` — optimizer variability and candidate-set construction
-- `STEP_C.m` — prior-predictive robustness analysis
-- `obj_fun.m` — objective-function evaluator
-- `sample_theta.m` — sampling of stochastic exogenous drivers from elicited prior distributions
-- `default_theta.m` — baseline parameter configuration
-- `hv3d_min.m` — hypervolume computation in minimization form
+- `obj_fun3.m`: SFM and objective functions, returned as `[-GWA, -SQ, -AAS]` (minimization)
+- `default_theta.m`: baseline parameters
+- `sample_theta.m`: sampling of the stochastic drivers from the prior distributions
+- `hv3d_min.m`: three-objective hypervolume (minimization)
 
-## Reproducibility
-
-The workflow was executed in MATLAB R2024b on a machine equipped with an Intel Core i7 octa-core processor and 16 GB RAM.
-
-To ensure reproducibility:
-
-- repeated nominal runs use fixed random seeds,
-- Monte Carlo simulations use fixed pseudo-random initialization,
-- intermediate outputs are saved in `.mat` and `.csv` formats.
+**Decision vector.** In the code `x` has 10 elements: `x(1)` is the recharge coefficient, fixed at 0.87 (parameter k17 in the paper), and `x(2)`–`x(10)` are the levers x1–x9 of the paper. Note that `theta.k17` in the code is a different quantity, the industrial water demand.
 
 ## How to run
 
-A typical execution order is:
+Run all scripts from the main folder, in this order.
 
-1. Run `STEP_A_nominal_MOO.m`
-2. Run `MAKE_REF.m`
-3. Run `STEP_B_variability.m`
-4. Run `STEP_C_robustness.m`
+### 1. Optimization and robustness analysis
 
-## Data availability
+```matlab
+RUN_BUDGET(0.25, true)          % Stages A-C and crossed design
+RUN_BUDGET(0.50, true)
+RUN_BUDGET(1.00, true)
+RUN_BUDGET(0.25, true, true)    % normalized effort weights
+RUN_BUDGET(0.50, true, true)    % normalized effort weights
+```
 
-This repository contains code only. Any case-study-specific inputs that cannot be redistributed should be described separately here.  
-If all inputs are shareable, add them to the repository and document them in this section.
+Each call saves its results in a dedicated folder (`budget_025`, `budget_050`, `budget_100`, `budget_025_pesi`, `budget_050_pesi`), read by the scripts of step 2. With 8 workers, the crossed design took about 4.5 hours per budget level and Stage A about 25 minutes. `RUN_BUDGET(beta)` runs Stages A-C only.
+
+### 2. Further analyses
+
+| Script | Results in the paper |
+|---|---|
+| `VALIDAZIONE_SFM.m` | Model validation (Section 3.1) |
+| `PRIOR_WIDTH.m` | Sensitivity to the width of the priors (Section 3.4) |
+| `CI_CHECK.m` | Confidence intervals of the driver share and critical prior width (run after `PRIOR_WIDTH.m`) |
+| `BOOT_VARCOMP.m` | Bootstrap confidence intervals of the value of re-optimization |
+| `TARGET_CHECK.m` | Comparison with current management |
+| `COMPROMISE_CHECK.m` | Comparison with the deterministic compromise (Table S7) |
+| `RANK_SENS.m` | Number of runs and draws, sensitivity of the ranking (Tables S5-S6) |
+| `CONVERGENCE_CHECK.m` | Convergence: `CONVERGENCE_CHECK(400,50)` (Table S4) and `CONVERGENCE_CHECK(800,100)` |
+
+## Reproducibility
+
+Random number streams are seeded explicitly: seeds 1–10 for the nominal runs, seed 1 for the 500 driver draws, and seeds 1–5 with the first 20 draws for the crossed design. Some code comments and log messages are in Italian.
 
 ## Citation
 
-If you use this code, please cite the associated paper.
+If you use this code, please cite the paper above. The full reference and DOI will be added upon publication.
 
 ## License
 
-This repository is released under the MIT License.
+MIT License, see `LICENSE`.
+
