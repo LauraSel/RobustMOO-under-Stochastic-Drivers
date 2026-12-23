@@ -1,11 +1,11 @@
-%% VALIDAZIONE_SFM.m - validation of the stock-and-flow model (Section 3.1)
+%% VALIDATION_SFM.m - validation of the stock-and-flow model (Section 3.1)
 %  (1) Groundwater budget under current management (Table 1)
 %  (2) Prior-predictive checks and activation of the storage threshold
 %  (3) Extreme-condition tests
 % Run from the main folder. Requires budget_025, budget_050 and budget_100.
 % x(i) in the code is lever x_{i-1} of the paper; printed labels follow the paper.
 clearvars; clc;
-diary('VALIDAZIONE_SFM_log.txt');
+diary('VALIDATION_SFM_log.txt');
 if isempty(gcp('nocreate')), parpool('Processes',8); end
 
 th0   = default_theta();
@@ -112,8 +112,8 @@ for k = 1:size(tests,1)
             ifelse(any(diff(f0) < -tol*max(1,max(abs(f0)))),'VIOLATED','ok'), f0(1), f0(end), sum(viol), J);
 end
 
-save('VALIDAZIONE_SFM.mat','R','FLn','FLd','nomi','A','x_cur','x_one');
-fprintf('\nSaved: VALIDAZIONE_SFM.mat\n');
+save('VALIDATION_SFM.mat','R','FLn','FLd','nomi','A','x_cur','x_one');
+fprintf('\nSaved: VALIDATION_SFM.mat\n');
 diary off;
 
 % Groundwater budget of obj_fun3 with separate fluxes (Mm3/month):

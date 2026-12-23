@@ -11,9 +11,9 @@ The repository implements a simulation-optimization workflow for water resources
 
 | Stage | Purpose | Scripts |
 |---|---|---|
-| A | Nominal optimization: 10 `gamultiobj` runs with different seeds | `STEPA_t1.m`, `make_ref.m` |
-| B | Optimizer-induced variability (hypervolume, attainment surfaces) and candidate set | `STEPB_t1.m` |
-| C | Prior-predictive robustness on 500 driver draws: PND, regret, CVaR, ranking | `STEPC_fix.m` |
+| A | Nominal optimization: 10 `gamultiobj` runs with different seeds | `STEPA.m`, `make_ref.m` |
+| B | Optimizer-induced variability (hypervolume, attainment surfaces) and candidate set | `STEPB.m` |
+| C | Prior-predictive robustness on 500 driver draws: PND, regret, CVaR, ranking | `STEPC.m` |
 | D | Crossed design (5 seeds x 20 draws), variance decomposition, value of re-optimization, sensitivity analyses | `STEP_CROSSED.m`, `CROSSED_ANALYSIS.m`, `CI_CHECK.m`, `BOOT_VARCOMP.m`, `PRIOR_WIDTH.m`, `RANK_SENS.m` |
 
 `HV_COMMON.m` recomputes all hypervolumes with one reference point per budget level, normalized to [0,1].
@@ -54,7 +54,7 @@ Each call saves its results in a dedicated folder (`budget_025`, `budget_050`, `
 
 | Script | Results in the paper |
 |---|---|
-| `VALIDAZIONE_SFM.m` | Model validation (Section 3.1) |
+| `VALIDATION_SFM.m` | Model validation (Section 3.1) |
 | `PRIOR_WIDTH.m` | Sensitivity to the width of the priors (Section 3.4) |
 | `CI_CHECK.m` | Confidence intervals of the driver share and critical prior width (run after `PRIOR_WIDTH.m`) |
 | `BOOT_VARCOMP.m` | Bootstrap confidence intervals of the value of re-optimization |
@@ -65,7 +65,7 @@ Each call saves its results in a dedicated folder (`budget_025`, `budget_050`, `
 
 ## Reproducibility
 
-Random number streams are seeded explicitly: seeds 1–10 for the nominal runs, seed 1 for the 500 driver draws, and seeds 1–5 with the first 20 draws for the crossed design. Some code comments and log messages are in Italian.
+Random number streams are seeded explicitly: seeds 1–10 for the nominal runs, seed 1 for the 500 driver draws, and seeds 1–5 with the first 20 draws for the crossed design.
 
 ## Citation
 

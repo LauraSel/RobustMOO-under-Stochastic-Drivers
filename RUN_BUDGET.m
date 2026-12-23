@@ -12,7 +12,7 @@ dirB = fullfile(root, sprintf('budget_%03d%s', round(100*frac), repmat('_pesi',1
 if ~exist(dirB,'dir'), mkdir(dirB); end
 old = cd(dirB);
 save('budget_cfg.mat','frac','pesiNorm');
-steps = {'STEPA_t1','make_ref','STEPB_t1','STEPC_fix'};
+steps = {'STEPA','make_ref','STEPB','STEPC'};
 if doCrossed, steps{end+1} = 'STEP_CROSSED'; end
 steps{end+1} = 'HV_COMMON';
 if doCrossed, steps{end+1} = 'CROSSED_ANALYSIS'; end

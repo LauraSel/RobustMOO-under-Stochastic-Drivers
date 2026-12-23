@@ -17,7 +17,7 @@ for j = 1:N
 
     % --- k7, k10: seasonal profiles revised each year 
     nY = 30;
-    t7  = arrayfun(@(k) tri_rnd(1, 1.6, 2.25), (1:nY)');   %  tourism: 1 = no tourists, 2.25 = peak, average 1.6
+    t7  = arrayfun(@(k) tri_rnd(1, 1.6, 2.25), (1:nY)');   %  tourism: 1 = no tourists, 2.25 = peak, mode 1.6
     s10 = arrayfun(@(k) tri_rnd(0.5, 1, 1.5), (1:nY)');
     th.k7_month = ones(nY,12);
     th.k7_month(:,6:8) = repmat(t7, 1, 3);         % june-august
